@@ -38,6 +38,7 @@ class MainWindow(QMainWindow):
         self.main_layout.addLayout(self.controls_panel, 1)
         
         self.setup_controls()
+        self.setup_prob_calculator()
         self.current_distribution = None
 
     def setup_controls(self):
@@ -91,6 +92,65 @@ class MainWindow(QMainWindow):
         self.param_widgets = {}
         self.on_distribution_changed("Ninguna")
 
+    def setup_prob_calculator(self):
+        # Probability Calculator UI
+        self.prob_group = QGroupBox("Calculadora de Probabilidades")
+        layout = QVBoxLayout(self.prob_group)
+        
+        h_layout = QHBoxLayout()
+        self.prob_op_combo = QComboBox()
+        self.prob_op_combo.addItems(["P(X < x)", "P(X \u2264 x)", "P(X > x)", "P(X \u2265 x)", "P(X = x)"])
+        
+        self.prob_x_input = QDoubleSpinBox()
+        self.prob_x_input.setRange(-999999, 999999)
+        self.prob_x_input.setDecimals(4)
+        
+        btn_calc_prob = QPushButton("Calcular")
+        btn_calc_prob.clicked.connect(self.calculate_probability)
+        
+        h_layout.addWidget(self.prob_op_combo)
+        h_layout.addWidget(self.prob_x_input)
+        h_layout.addWidget(btn_calc_prob)
+        layout.addLayout(h_layout)
+        
+        self.prob_result_label = QLabel("Resultado: -")
+        self.prob_result_label.setStyleSheet("font-weight: bold; font-size: 14px; color: #d81c44;")
+        layout.addWidget(self.prob_result_label)
+        
+        self.controls_panel.insertWidget(5, self.prob_group)
+
+    def calculate_probability(self):
+        if not self.current_distribution:
+            QMessageBox.warning(self, "Aviso", "Primero debe calcular la distribución base.")
+            return
+            
+        op_text = self.prob_op_combo.currentText()
+        # Extract operator
+        op_map = {
+            "P(X < x)": "<",
+            "P(X \u2264 x)": "<=",
+            "P(X > x)": ">",
+            "P(X \u2265 x)": ">=",
+            "P(X = x)": "=="
+        }
+        operator = op_map[op_text]
+        x_val = self.prob_x_input.value()
+        
+        prob = self.current_distribution.get_probability(x_val, operator)
+        self.prob_result_label.setText(f"Resultado: {prob:.6f}")
+        
+        # Redraw and Highlight
+        self.calculate() # Refresh base plot
+        
+        # Get highlight data
+        h_domain, h_values = self.current_distribution.get_highlight_data(x_val, operator)
+        
+        if len(h_domain) > 0:
+            if self.dist_combo.currentText() in ["Binomial", "Poisson", "Bernoulli", "Geométrica I", "Geométrica II", "Binomial Negativa"]:
+                self.chart_fmp.highlight_discrete(h_domain, h_values)
+            else:
+                self.chart_fmp.highlight_continuous(h_domain, h_values)
+
     def on_distribution_changed(self, name):
         # Clear previous widgets
         for i in reversed(range(self.params_layout.count())): 
@@ -101,6 +161,8 @@ class MainWindow(QMainWindow):
         self.chart_fmp.clear()
         self.chart_cdf.clear()
         self.table.setRowCount(0)
+        if hasattr(self, 'prob_result_label'):
+            self.prob_result_label.setText("Resultado: -")
         self.current_distribution = None
         
         formula = LaTeXFormatter.get_fmp_formula(name)

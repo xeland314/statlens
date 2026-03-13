@@ -54,3 +54,16 @@ class ChartWidget(QWidget):
         self.axes.axis(axes_limits)
         self.axes.grid(True, alpha=0.3)
         self.canvas.draw()
+
+    def highlight_discrete(self, domain, values):
+        """Highlight a specific region in a discrete plot."""
+        # Selection color from original: #d81c44
+        self.axes.vlines(domain, 0, values, colors='#d81c44', linestyle='-', lw=3, alpha=0.8)
+        self.axes.plot(domain, values, 'ro', markersize=7)
+        self.canvas.draw()
+
+    def highlight_continuous(self, domain, values):
+        """Highlight a specific region in a continuous plot."""
+        # Selection color from original: #2397d5 (shading)
+        self.axes.fill_between(domain, values, facecolor='#2397d5', alpha=0.5)
+        self.canvas.draw()

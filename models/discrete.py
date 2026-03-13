@@ -1,8 +1,43 @@
 from scipy import stats
 import numpy as np
+from typing import Tuple
 from .base import Distribution
 
-class Binomial(Distribution):
+class DiscreteDistribution(Distribution):
+    def get_probability(self, x: float, operator: str) -> float:
+        if not self._dist_obj: return 0.0
+        x_int = int(np.floor(x)) if operator in ["<", "<="] else int(np.ceil(x))
+        if operator == "==":
+            return float(self._dist_obj.pmf(x))
+        elif operator == "<=":
+            return float(self._dist_obj.cdf(x))
+        elif operator == "<":
+            return float(self._dist_obj.cdf(x - 1 if x == int(x) else x))
+        elif operator == ">=":
+            return float(self._dist_obj.sf(x - 1 if x == int(x) else x))
+        elif operator == ">":
+            return float(self._dist_obj.sf(x))
+        return 0.0
+
+    def get_highlight_data(self, x: float, operator: str) -> Tuple[np.ndarray, np.ndarray]:
+        if self._domain is None: return np.array([]), np.array([])
+        
+        if operator == "==":
+            mask = (self._domain == x)
+        elif operator == "<=":
+            mask = (self._domain <= x)
+        elif operator == "<":
+            mask = (self._domain < x)
+        elif operator == ">=":
+            mask = (self._domain >= x)
+        elif operator == ">":
+            mask = (self._domain > x)
+        else:
+            mask = np.zeros_like(self._domain, dtype=bool)
+            
+        return self._domain[mask], self._fmp[mask]
+
+class Binomial(DiscreteDistribution):
     def __init__(self, n: int, p: float):
         super().__init__("Binomial", (n, p))
         self._calculate_fmp_cdf()
@@ -28,7 +63,7 @@ class Binomial(Distribution):
         self._axes_fmp = [xmin - 0.5, xmax + 0.5, 0, ymax + 0.05]
         self._axes_cdf = [xmin - 0.5, xmax + 0.5, 0, 1.05]
 
-class Poisson(Distribution):
+class Poisson(DiscreteDistribution):
     def __init__(self, mu: float):
         super().__init__("Poisson", (mu,))
         self._calculate_fmp_cdf()
@@ -53,7 +88,7 @@ class Poisson(Distribution):
         self._axes_fmp = [xmin - 0.5, xmax + 0.5, 0, ymax + 0.05]
         self._axes_cdf = [xmin - 0.5, xmax + 0.5, 0, 1.05]
 
-class Bernoulli(Distribution):
+class Bernoulli(DiscreteDistribution):
     def __init__(self, p: float):
         super().__init__("Bernoulli", (p,))
         self._calculate_fmp_cdf()
@@ -70,7 +105,7 @@ class Bernoulli(Distribution):
         self._axes_fmp = [-0.5, 1.5, 0, 1.1]
         self._axes_cdf = [-0.5, 1.5, 0, 1.1]
 
-class GeometricaI(Distribution):
+class GeometricaI(DiscreteDistribution):
     """Geometric distribution (number of failures before first success)."""
     def __init__(self, p: float):
         super().__init__("Geométrica I", (p,))
@@ -91,7 +126,7 @@ class GeometricaI(Distribution):
         self._axes_fmp = [-0.5, xmax + 0.5, 0, ymax * 1.1]
         self._axes_cdf = [-0.5, xmax + 0.5, 0, 1.1]
 
-class GeometricaII(Distribution):
+class GeometricaII(DiscreteDistribution):
     """Geometric distribution (number of trials until first success)."""
     def __init__(self, p: float):
         super().__init__("Geométrica II", (p,))
@@ -112,7 +147,7 @@ class GeometricaII(Distribution):
         self._axes_fmp = [0.5, xmax + 0.5, 0, ymax * 1.1]
         self._axes_cdf = [0.5, xmax + 0.5, 0, 1.1]
 
-class BinomialNegativaI(Distribution):
+class BinomialNegativaI(DiscreteDistribution):
     def __init__(self, k: int, p: float):
         super().__init__("Binomial Negativa I", (k, p))
         self._calculate_fmp_cdf()

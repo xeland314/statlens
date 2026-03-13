@@ -30,6 +30,16 @@ class Distribution(ABC):
         self._axes_cdf: List[float] = [0, 1, 0, 1]
 
     @abstractmethod
+    def get_probability(self, x: float, operator: str) -> float:
+        """Calculate probability based on operator (<, <=, >, >=, ==)."""
+        pass
+
+    @abstractmethod
+    def get_highlight_data(self, x: float, operator: str) -> Tuple[np.ndarray, np.ndarray]:
+        """Get the domain and values to highlight in the plot."""
+        pass
+
+    @abstractmethod
     def _calculate_fmp_cdf(self) -> None:
         """Calculate the probability and cumulative density/mass functions."""
         pass

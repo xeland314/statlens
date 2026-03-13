@@ -47,5 +47,20 @@ class TestDistributions(unittest.TestCase):
         self.assertAlmostEqual(dist.moments[0], 5.0)
         self.assertAlmostEqual(dist.moments[1], 10.0)
 
+    def test_probability_calculations(self):
+        # Binomial: n=10, p=0.5. P(X <= 5)
+        dist = Binomial(10, 0.5)
+        prob = dist.get_probability(5, "<=")
+        # Theoretical value for B(10, 0.5) at 5 is exactly 0.623046875
+        self.assertAlmostEqual(prob, 0.623046, places=5)
+        
+        # P(X = 5)
+        prob_eq = dist.get_probability(5, "==")
+        self.assertAlmostEqual(prob_eq, 0.246093, places=5)
+
+        # Normal: mu=0, sigma=1. P(X <= 0) = 0.5
+        norm = Normal(0, 1)
+        self.assertAlmostEqual(norm.get_probability(0, "<="), 0.5)
+
 if __name__ == '__main__':
     unittest.main()

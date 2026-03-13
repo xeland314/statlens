@@ -1,8 +1,32 @@
 from scipy import stats
 import numpy as np
+from typing import Tuple
 from .base import Distribution
 
-class Normal(Distribution):
+class ContinuousDistribution(Distribution):
+    def get_probability(self, x: float, operator: str) -> float:
+        if not self._dist_obj: return 0.0
+        if operator == "==":
+            return 0.0
+        elif operator in ["<", "<="]:
+            return float(self._dist_obj.cdf(x))
+        elif operator in [">", ">="]:
+            return float(self._dist_obj.sf(x))
+        return 0.0
+
+    def get_highlight_data(self, x: float, operator: str) -> Tuple[np.ndarray, np.ndarray]:
+        if self._domain is None: return np.array([]), np.array([])
+        
+        if operator in ["<", "<="]:
+            mask = (self._domain <= x)
+        elif operator in [">", ">="]:
+            mask = (self._domain >= x)
+        else:
+            mask = np.zeros_like(self._domain, dtype=bool)
+            
+        return self._domain[mask], self._fmp[mask]
+
+class Normal(ContinuousDistribution):
     def __init__(self, mu: float, sigma: float):
         super().__init__("Normal", (mu, sigma))
         self._calculate_fmp_cdf()
@@ -27,7 +51,7 @@ class Normal(Distribution):
         self._axes_fmp = [xmin - 0.1, xmax + 0.1, 0, ymax * 1.1]
         self._axes_cdf = [xmin - 0.1, xmax + 0.1, 0, 1.05]
 
-class Exponencial(Distribution):
+class Exponencial(ContinuousDistribution):
     def __init__(self, lambd: float):
         # Scipy expon uses scale = 1/lambda
         super().__init__("Exponencial", (lambd,))
@@ -53,7 +77,7 @@ class Exponencial(Distribution):
         self._axes_fmp = [xmin, xmax, 0, ymax * 1.1]
         self._axes_cdf = [xmin, xmax, 0, 1.05]
 
-class ChiCuadrado(Distribution):
+class ChiCuadrado(ContinuousDistribution):
     def __init__(self, df: int):
         super().__init__("Chi cuadrado", (df,))
         self._calculate_fmp_cdf()
@@ -74,7 +98,7 @@ class ChiCuadrado(Distribution):
         self._axes_fmp = [0, xmax * 1.05, 0, ymax * 1.1]
         self._axes_cdf = [0, xmax * 1.05, 0, 1.1]
 
-class StudentT(Distribution):
+class StudentT(ContinuousDistribution):
     def __init__(self, df: int):
         super().__init__("t-Student", (df,))
         self._calculate_fmp_cdf()
@@ -95,7 +119,7 @@ class StudentT(Distribution):
         self._axes_fmp = [xmin, xmax, 0, ymax * 1.1]
         self._axes_cdf = [xmin, xmax, 0, 1.1]
 
-class LogNormal(Distribution):
+class LogNormal(ContinuousDistribution):
     def __init__(self, s: float, scale: float):
         super().__init__("Log-Normal", (s, scale))
         self._calculate_fmp_cdf()
@@ -116,7 +140,7 @@ class LogNormal(Distribution):
         self._axes_fmp = [0, xmax * 1.05, 0, ymax * 1.1]
         self._axes_cdf = [0, xmax * 1.05, 0, 1.1]
 
-class Gamma(Distribution):
+class Gamma(ContinuousDistribution):
     def __init__(self, a: float, scale: float):
         super().__init__("Gamma", (a, scale))
         self._calculate_fmp_cdf()
@@ -137,7 +161,7 @@ class Gamma(Distribution):
         self._axes_fmp = [0, xmax * 1.05, 0, ymax * 1.1]
         self._axes_cdf = [0, xmax * 1.05, 0, 1.1]
 
-class FDist(Distribution):
+class FDist(ContinuousDistribution):
     def __init__(self, dfn: int, dfd: int):
         super().__init__("F", (dfn, dfd))
         self._calculate_fmp_cdf()
