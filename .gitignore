@@ -1,0 +1,6 @@
+stats-project-old/
+__pycache__/
+*.pyc
+.venv/
+.env
+docs/
