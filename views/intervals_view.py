@@ -32,7 +32,7 @@ class IntervalsView(QWidget):
         
         self.type_combo = QComboBox()
         self.type_combo.addItems([
-            "Media (Z)", "Media (t)", "Proporción (Z)", "Varianza ($\chi^2$)"
+            "Media (Z)", "Media (t)", "Proporción (Z)", "Varianza (chi^2)"
         ])
         self.type_combo.currentTextChanged.connect(self.on_type_changed)
         layout.addWidget(QLabel("Tipo de estimación:"))
@@ -98,7 +98,7 @@ class IntervalsView(QWidget):
         elif name == "Proporción (Z)":
             self.add_param("phat", "Proporción muestral (p̂):", 0.5, 0, 1, 0.01)
             self.add_param("n", "Tamaño muestra (n):", 100, 1, 999999, 1)
-        elif name == "Varianza ($\chi^2$)":
+        elif name == "Varianza (chi^2)":
             self.add_param("s2", "Varianza muestral (s²):", 1.0, 0, 999999, 0.1)
             self.add_param("n", "Tamaño muestra (n):", 20, 2, 999999, 1)
             
@@ -143,13 +143,13 @@ class IntervalsView(QWidget):
                     conf
                 )
                 self.stats_label.setText(f"Z crítico: {score:.4f}")
-            elif name == "Varianza ($\chi^2$)":
+            elif name == "Varianza (chi^2)":
                 lower, upper, chi_low, chi_high = ConfidenceIntervals.variance_chi2(
                     self.param_widgets['s2'].value(),
                     int(self.param_widgets['n'].value()),
                     conf
                 )
-                self.stats_label.setText(f"$\chi^2$ crítico: [{chi_low:.4f}, {chi_high:.4f}]")
+                self.stats_label.setText(f"chi^2 crítico: [{chi_low:.4f}, {chi_high:.4f}]")
                 
             self.res_label.setText(f"IC {conf*100:.0f}%: [{lower:.6f}, {upper:.6f}]")
         except Exception as e:
