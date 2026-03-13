@@ -41,3 +41,23 @@ class LaTeXFormatter:
             "F": "Utilizada en el análisis de varianza (ANOVA)."
         }
         return summaries.get(name, "")
+
+    @staticmethod
+    def get_ci_formula(name: str) -> str:
+        formulas = {
+            "Media (Z)": r"$\bar{x} \pm z_{\alpha/2} \frac{\sigma}{\sqrt{n}}$",
+            "Media (t)": r"$\bar{x} \pm t_{\alpha/2, n-1} \frac{s}{\sqrt{n}}$",
+            "Proporción (Z)": r"$\hat{p} \pm z_{\alpha/2} \sqrt{\frac{\hat{p}(1-\hat{p})}{n}}$",
+            "Varianza (chi^2)": r"$\left[ \frac{(n-1)s^2}{\chi_{\alpha/2, n-1}^2}, \frac{(n-1)s^2}{\chi_{1-\alpha/2, n-1}^2} \right]$"
+        }
+        return formulas.get(name, r"$\dots$")
+
+    @staticmethod
+    def get_ci_summary(name: str) -> str:
+        summaries = {
+            "Media (Z)": "Inferencia sobre la media poblacional con varianza conocida.",
+            "Media (t)": "Inferencia sobre la media poblacional con varianza desconocida (tamaño pequeño).",
+            "Proporción (Z)": "Estimación del parámetro p de una distribución binomial.",
+            "Varianza (chi^2)": "Estimación de la dispersión de una población normal."
+        }
+        return summaries.get(name, "")
