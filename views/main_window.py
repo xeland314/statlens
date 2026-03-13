@@ -5,6 +5,7 @@ from PySide6.QtWidgets import (
     QTableWidgetItem, QHeaderView, QMessageBox, QFileDialog, QGroupBox
 )
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QAction
 
 from models.discrete import Binomial, Poisson
 from models.continuous import Normal, Exponencial
@@ -13,6 +14,7 @@ from formatters.latex import LaTeXFormatter
 from exporters.excel import ExcelExporter
 from .widgets.chart_widget import ChartWidget
 from .widgets.formula_widget import FormulaWidget
+from .widgets.about_dialog import AboutDialog
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -39,7 +41,19 @@ class MainWindow(QMainWindow):
         
         self.setup_controls()
         self.setup_prob_calculator()
+        self.setup_menu_bar()
         self.current_distribution = None
+
+    def setup_menu_bar(self):
+        # Help menu
+        help_menu = self.menuBar().addMenu("&Ayuda")
+        about_action = QAction("&Acerca de", self)
+        about_action.triggered.connect(self.about)
+        help_menu.addAction(about_action)
+
+    def about(self):
+        dialog = AboutDialog(self)
+        dialog.exec()
 
     def setup_controls(self):
         # Distribution Selection
