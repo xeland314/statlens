@@ -12,6 +12,7 @@ from validators.inputs import ParameterValidator
 from formatters.latex import LaTeXFormatter
 from exporters.excel import ExcelExporter
 from .widgets.chart_widget import ChartWidget
+from .widgets.formula_widget import FormulaWidget
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -62,9 +63,11 @@ class MainWindow(QMainWindow):
         # Formulas/Information
         self.info_group = QGroupBox("Información")
         self.info_layout = QVBoxLayout(self.info_group)
-        self.formula_label = QLabel("Seleccione una distribución para ver la fórmula.")
-        self.formula_label.setWordWrap(True)
-        self.info_layout.addWidget(self.formula_label)
+        self.formula_display = FormulaWidget()
+        self.info_layout.addWidget(self.formula_display)
+        self.summary_label = QLabel("Seleccione una distribución para ver el resumen.")
+        self.summary_label.setWordWrap(True)
+        self.info_layout.addWidget(self.summary_label)
         self.controls_panel.addWidget(self.info_group)
         
         # Actions
@@ -94,7 +97,11 @@ class MainWindow(QMainWindow):
             self.params_layout.itemAt(i).widget().setParent(None)
         self.param_widgets = {}
         
-        self.formula_label.setText(LaTeXFormatter.get_fmp_formula(name) + "\n\n" + LaTeXFormatter.get_summary_text(name))
+        formula = LaTeXFormatter.get_fmp_formula(name)
+        summary = LaTeXFormatter.get_summary_text(name)
+        
+        self.formula_display.set_formula(formula)
+        self.summary_label.setText(summary)
         
         if name == "Binomial":
             self.add_param("n", "Intentos (n)")
