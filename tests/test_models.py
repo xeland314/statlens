@@ -62,5 +62,14 @@ class TestDistributions(unittest.TestCase):
         norm = Normal(0, 1)
         self.assertAlmostEqual(norm.get_probability(0, "<="), 0.5)
 
+    def test_quantile_calculations(self):
+        # Normal Standard: q=0.5 -> x=0
+        norm = Normal(0, 1)
+        self.assertAlmostEqual(norm.get_quantile(0.5), 0.0)
+        
+        # Binomial: n=10, p=0.5. median is 5
+        dist = Binomial(10, 0.5)
+        self.assertEqual(int(dist.get_quantile(0.5)), 5)
+
 if __name__ == '__main__':
     unittest.main()

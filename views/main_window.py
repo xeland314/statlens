@@ -41,6 +41,7 @@ class MainWindow(QMainWindow):
         
         self.setup_controls()
         self.setup_prob_calculator()
+        self.setup_inverse_calculator()
         self.setup_menu_bar()
         self.current_distribution = None
 
@@ -133,6 +134,54 @@ class MainWindow(QMainWindow):
         
         self.controls_panel.insertWidget(5, self.prob_group)
 
+    def setup_inverse_calculator(self):
+        self.inverse_group = QGroupBox("Calculadora Inversa (Cuantiles)")
+        layout = QVBoxLayout(self.inverse_group)
+        
+        info = QLabel("Encuentre x tal que P(X \u2264 x) = q")
+        info.setStyleSheet("font-style: italic; color: #666;")
+        layout.addWidget(info)
+        
+        h_layout = QHBoxLayout()
+        h_layout.addWidget(QLabel("Probabilidad q:"))
+        self.inv_q_input = QDoubleSpinBox()
+        self.inv_q_input.setRange(0, 1)
+        self.inv_q_input.setSingleStep(0.05)
+        self.inv_q_input.setDecimals(4)
+        self.inv_q_input.setValue(0.5)
+        
+        btn_calc_inv = QPushButton("Calcular x")
+        btn_calc_inv.clicked.connect(self.calculate_quantile)
+        
+        h_layout.addWidget(self.inv_q_input)
+        h_layout.addWidget(btn_calc_inv)
+        layout.addLayout(h_layout)
+        
+        self.inv_result_label = QLabel("Resultado x: -")
+        self.inv_result_label.setStyleSheet("font-weight: bold; font-size: 14px; color: #2397d5;")
+        layout.addWidget(self.inv_result_label)
+        
+        self.controls_panel.insertWidget(6, self.inverse_group)
+
+    def calculate_quantile(self):
+        if not self.current_distribution:
+            QMessageBox.warning(self, "Aviso", "Primero debe calcular la distribución base.")
+            return
+            
+        q_val = self.inv_q_input.value()
+        x_res = self.current_distribution.get_quantile(q_val)
+        self.inv_result_label.setText(f"Resultado x: {x_res:.6f}")
+        
+        # Highlight on plot
+        self.calculate() # Refresh base plot
+        h_domain, h_values = self.current_distribution.get_highlight_data(x_res, "<=")
+        
+        if len(h_domain) > 0:
+            if self.dist_combo.currentText() in ["Binomial", "Poisson", "Bernoulli", "Geométrica I", "Geométrica II", "Binomial Negativa"]:
+                self.chart_fmp.highlight_discrete(h_domain, h_values)
+            else:
+                self.chart_fmp.highlight_continuous(h_domain, h_values)
+
     def calculate_probability(self):
         if not self.current_distribution:
             QMessageBox.warning(self, "Aviso", "Primero debe calcular la distribución base.")
@@ -177,6 +226,8 @@ class MainWindow(QMainWindow):
         self.table.setRowCount(0)
         if hasattr(self, 'prob_result_label'):
             self.prob_result_label.setText("Resultado: -")
+        if hasattr(self, 'inv_result_label'):
+            self.inv_result_label.setText("Resultado x: -")
         self.current_distribution = None
         
         formula = LaTeXFormatter.get_fmp_formula(name)

@@ -40,6 +40,11 @@ class Distribution(ABC):
         pass
 
     @abstractmethod
+    def get_quantile(self, q: float) -> float:
+        """Calculate the value x such that P(X <= x) = q."""
+        pass
+
+    @abstractmethod
     def _calculate_fmp_cdf(self) -> None:
         """Calculate the probability and cumulative density/mass functions."""
         pass

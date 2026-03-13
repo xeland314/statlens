@@ -26,6 +26,10 @@ class ContinuousDistribution(Distribution):
             
         return self._domain[mask], self._fmp[mask]
 
+    def get_quantile(self, q: float) -> float:
+        if not self._dist_obj: return 0.0
+        return float(self._dist_obj.ppf(q))
+
 class Normal(ContinuousDistribution):
     def __init__(self, mu: float, sigma: float):
         super().__init__("Normal", (mu, sigma))

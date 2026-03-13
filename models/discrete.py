@@ -37,6 +37,10 @@ class DiscreteDistribution(Distribution):
             
         return self._domain[mask], self._fmp[mask]
 
+    def get_quantile(self, q: float) -> float:
+        if not self._dist_obj: return 0.0
+        return float(self._dist_obj.ppf(q))
+
 class Binomial(DiscreteDistribution):
     def __init__(self, n: int, p: float):
         super().__init__("Binomial", (n, p))
