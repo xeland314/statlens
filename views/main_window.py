@@ -97,6 +97,12 @@ class MainWindow(QMainWindow):
             self.params_layout.itemAt(i).widget().setParent(None)
         self.param_widgets = {}
         
+        # Clear visuals
+        self.chart_fmp.clear()
+        self.chart_cdf.clear()
+        self.table.setRowCount(0)
+        self.current_distribution = None
+        
         formula = LaTeXFormatter.get_fmp_formula(name)
         summary = LaTeXFormatter.get_summary_text(name)
         
