@@ -1,9 +1,9 @@
-from PySide6.QtWidgets import (
+from PyQt5.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, 
     QDoubleSpinBox, QPushButton, QTableWidget, QTableWidgetItem, 
-    QHeaderView, QMessageBox, QGroupBox
+    QHeaderView, QMessageBox, QGroupBox, QTabWidget
 )
-from PySide6.QtCore import Qt
+from PyQt5.QtCore import Qt
 
 from models.discrete import Binomial, Poisson
 from models.continuous import Normal, Exponencial
@@ -33,8 +33,55 @@ class DistributionsView(QWidget):
         self.main_layout.addLayout(self.controls_panel, 1)
         
         self.setup_controls()
-        self.setup_prob_calculator()
-        self.setup_inverse_calculator()
+        
+        # Calculators in tabs
+        self.calculators_tab = QTabWidget()
+        self.controls_panel.addWidget(self.calculators_tab)
+        
+        # Probabilities tab
+        self.prob_tab = QWidget()
+        prob_layout = QVBoxLayout(self.prob_tab)
+        prob_layout.addWidget(QLabel("Calculadora de Probabilidades"))
+        h_layout = QHBoxLayout()
+        self.prob_op_combo = QComboBox()
+        self.prob_op_combo.addItems(["P(X < x)", "P(X ≤ x)", "P(X > x)", "P(X ≥ x)", "P(X = x)"])
+        self.prob_x_input = QDoubleSpinBox()
+        self.prob_x_input.setRange(-999999, 999999)
+        self.prob_x_input.setDecimals(4)
+        btn_calc_prob = QPushButton("Calcular")
+        btn_calc_prob.clicked.connect(self.calculate_probability)
+        h_layout.addWidget(self.prob_op_combo)
+        h_layout.addWidget(self.prob_x_input)
+        h_layout.addWidget(btn_calc_prob)
+        prob_layout.addLayout(h_layout)
+        self.prob_result_label = QLabel("Resultado: -")
+        self.prob_result_label.setStyleSheet("font-weight: bold; font-size: 14px; color: #d81c44;")
+        prob_layout.addWidget(self.prob_result_label)
+        self.calculators_tab.addTab(self.prob_tab, "Probabilidades")
+        
+        # Inverse tab
+        self.inverse_tab = QWidget()
+        inv_layout = QVBoxLayout(self.inverse_tab)
+        info = QLabel("Encuentre x tal que P(X ≤ x) = q")
+        info.setStyleSheet("font-style: italic; color: #666;")
+        inv_layout.addWidget(info)
+        h_layout_inv = QHBoxLayout()
+        h_layout_inv.addWidget(QLabel("Probabilidad q:"))
+        self.inv_q_input = QDoubleSpinBox()
+        self.inv_q_input.setRange(0, 1)
+        self.inv_q_input.setSingleStep(0.05)
+        self.inv_q_input.setDecimals(4)
+        self.inv_q_input.setValue(0.5)
+        btn_calc_inv = QPushButton("Calcular x")
+        btn_calc_inv.clicked.connect(self.calculate_quantile)
+        h_layout_inv.addWidget(self.inv_q_input)
+        h_layout_inv.addWidget(btn_calc_inv)
+        inv_layout.addLayout(h_layout_inv)
+        self.inv_result_label = QLabel("Resultado x: -")
+        self.inv_result_label.setStyleSheet("font-weight: bold; font-size: 14px; color: #2397d5;")
+        inv_layout.addWidget(self.inv_result_label)
+        self.calculators_tab.addTab(self.inverse_tab, "Inversa")
+        
         self.on_distribution_changed("Ninguna")
 
     def setup_controls(self):
@@ -86,49 +133,6 @@ class DistributionsView(QWidget):
         
         # Initial state
         self.param_widgets = {}
-
-    def setup_prob_calculator(self):
-        self.prob_group = QGroupBox("Calculadora de Probabilidades")
-        layout = QVBoxLayout(self.prob_group)
-        h_layout = QHBoxLayout()
-        self.prob_op_combo = QComboBox()
-        self.prob_op_combo.addItems(["P(X < x)", "P(X \u2264 x)", "P(X > x)", "P(X \u2265 x)", "P(X = x)"])
-        self.prob_x_input = QDoubleSpinBox()
-        self.prob_x_input.setRange(-999999, 999999)
-        self.prob_x_input.setDecimals(4)
-        btn_calc_prob = QPushButton("Calcular")
-        btn_calc_prob.clicked.connect(self.calculate_probability)
-        h_layout.addWidget(self.prob_op_combo)
-        h_layout.addWidget(self.prob_x_input)
-        h_layout.addWidget(btn_calc_prob)
-        layout.addLayout(h_layout)
-        self.prob_result_label = QLabel("Resultado: -")
-        self.prob_result_label.setStyleSheet("font-weight: bold; font-size: 14px; color: #d81c44;")
-        layout.addWidget(self.prob_result_label)
-        self.controls_panel.insertWidget(5, self.prob_group)
-
-    def setup_inverse_calculator(self):
-        self.inverse_group = QGroupBox("Calculadora Inversa (Cuantiles)")
-        layout = QVBoxLayout(self.inverse_group)
-        info = QLabel("Encuentre x tal que P(X \u2264 x) = q")
-        info.setStyleSheet("font-style: italic; color: #666;")
-        layout.addWidget(info)
-        h_layout = QHBoxLayout()
-        h_layout.addWidget(QLabel("Probabilidad q:"))
-        self.inv_q_input = QDoubleSpinBox()
-        self.inv_q_input.setRange(0, 1)
-        self.inv_q_input.setSingleStep(0.05)
-        self.inv_q_input.setDecimals(4)
-        self.inv_q_input.setValue(0.5)
-        btn_calc_inv = QPushButton("Calcular x")
-        btn_calc_inv.clicked.connect(self.calculate_quantile)
-        h_layout.addWidget(self.inv_q_input)
-        h_layout.addWidget(btn_calc_inv)
-        layout.addLayout(h_layout)
-        self.inv_result_label = QLabel("Resultado x: -")
-        self.inv_result_label.setStyleSheet("font-weight: bold; font-size: 14px; color: #2397d5;")
-        layout.addWidget(self.inv_result_label)
-        self.controls_panel.insertWidget(6, self.inverse_group)
 
     def on_distribution_changed(self, name):
         for i in reversed(range(self.params_layout.count())): 
@@ -286,7 +290,7 @@ class DistributionsView(QWidget):
                 self.chart_fmp.highlight_continuous(h_domain, h_values)
 
     def export_to_excel_trigger(self):
-        from PySide6.QtWidgets import QFileDialog
+        from PyQt5.QtWidgets import QFileDialog
         from exporters.excel import ExcelExporter
         if not self.current_distribution:
             QMessageBox.information(self, "Aviso", "Primero debe calcular una distribución.")

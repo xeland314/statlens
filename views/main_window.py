@@ -1,8 +1,9 @@
 import sys
-from PySide6.QtWidgets import (
-    QApplication, QMainWindow, QWidget, QVBoxLayout, QTabWidget, QMessageBox
+from typing import cast
+
+from PyQt5.QtWidgets import (
+    QApplication, QMainWindow, QMenuBar, QWidget, QVBoxLayout, QTabWidget, QAction
 )
-from PySide6.QtGui import QAction
 
 from .distributions_view import DistributionsView
 from .intervals_view import IntervalsView
@@ -12,7 +13,7 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Distribuciones Estadísticas Modernas")
-        self.resize(1150, 800)
+        self.resize(800, 600)
         
         # Central setup
         self.central_widget = QWidget()
@@ -34,8 +35,7 @@ class MainWindow(QMainWindow):
         self.setup_menu_bar()
 
     def setup_menu_bar(self):
-        # Help menu
-        help_menu = self.menuBar().addMenu("&Ayuda")
+        help_menu = cast(QMenuBar, self.menuBar()).addMenu("&Ayuda")
         about_action = QAction("&Acerca de", self)
         about_action.triggered.connect(self.about)
         help_menu.addAction(about_action)

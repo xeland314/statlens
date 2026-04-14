@@ -1,9 +1,8 @@
-from PySide6.QtWidgets import (
+from PyQt5.QtWidgets import (
     QDialog, QVBoxLayout, QLabel, QPushButton, QHBoxLayout
 )
-from PySide6.QtGui import QPixmap, QDesktopServices
-from PySide6.QtCore import Qt, QUrl
-
+from PyQt5.QtGui import QPixmap, QDesktopServices
+from PyQt5.QtCore import Qt, QUrl
 
 class AboutDialog(QDialog):
     def __init__(self, parent=None):
@@ -26,7 +25,7 @@ class AboutDialog(QDialog):
             "<h3>Distribuciones Estadísticas</h3>"
             "<p>Una herramienta profesional para el cálculo, visualización y análisis de distribuciones de probabilidad modernas.</p>"
             "<p><b>Autor:</b> Christopher Villamarín (xeland314)</p>"
-            "<p><b>Tecnologías:</b> Python 3.12, PySide6, Matplotlib.</p>"
+            "<p><b>Tecnologías:</b> Python 3.10, PyQt5, Matplotlib.</p>"
         )
         info_label.setWordWrap(True)
         layout.addWidget(info_label)

@@ -1,12 +1,12 @@
 # Distribuciones Estadísticas Modernas
 
-Este proyecto es una migración y modernización de una herramienta estadística de 2021 a estándares actuales utilizando Python 3.12 y PySide6.
+Este proyecto es una migración y modernización de una herramienta estadística de 2021 a Python 3.10 y PyQt5.
 
 ## Resumen de Avances
 
 | Fase / Componente | Descripción | Estado |
 | :--- | :--- | :---: |
-| **Infraestructura** | Migración a `PySide6`, gestión de dependencias con `uv` y soporte para Python 3.12. | ✅ |
+| **Infraestructura** | Uso de `PyQt5`, gestión de dependencias con `uv` y soporte para Python 3.10. | ✅ |
 | **Modelos Estadísticos** | Implementación de 13 distribuciones (Binomial, Normal, Poisson, Gamma, F, etc.) usando `scipy.stats`. | ✅ |
 | **Arquitectura** | Refactorización semántica en carpetas: `models`, `views`, `validators`, `formatters`, `exporters`. | ✅ |
 | **Visualización** | Gráficas dinámicas con Matplotlib y renderizado de fórmulas matemáticas en alta calidad con LaTeX. | ✅ |

@@ -1,11 +1,12 @@
 from typing import Any, Tuple, Optional
 
+
 class ParameterValidator:
     """
     Validates parameters for various statistical distributions.
     This ensures that inputs like 'p' are between 0 and 1, or 'n' is positive.
     """
-    
+
     @staticmethod
     def validate_binomial(n: Any, p: Any) -> Tuple[bool, Optional[str]]:
         try:
@@ -24,7 +25,7 @@ class ParameterValidator:
         try:
             mu_val = float(mu)
             if mu_val <= 0:
-                return False, "\u03BB debe ser mayor a 0."
+                return False, "\u03bb debe ser mayor a 0."
             return True, None
         except (ValueError, TypeError):
             return False, "Entrada inválida. Ingrese un número válido."
@@ -35,17 +36,17 @@ class ParameterValidator:
             mu_val = float(mu)
             sigma_val = float(sigma)
             if sigma_val <= 0:
-                return False, "\u03C3 debe ser mayor a 0."
+                return False, "\u03c3 debe ser mayor a 0."
             return True, None
         except (ValueError, TypeError):
             return False, "Entrada inválida. Ingrese números válidos."
-            
+
     @staticmethod
     def validate_exponencial(lambd: Any) -> Tuple[bool, Optional[str]]:
         try:
             l_val = float(lambd)
             if l_val <= 0:
-                return False, "\u03BB debe ser mayor a 0."
+                return False, "\u03bb debe ser mayor a 0."
             return True, None
         except (ValueError, TypeError):
             return False, "Entrada inválida."

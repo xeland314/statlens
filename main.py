@@ -5,7 +5,7 @@ import os
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from views.main_window import MainWindow
-from PySide6.QtWidgets import QApplication
+from PyQt5.QtWidgets import QApplication
 
 def main():
     app = QApplication(sys.argv)

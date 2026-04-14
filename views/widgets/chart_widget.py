@@ -1,12 +1,12 @@
-from PySide6.QtWidgets import QWidget, QVBoxLayout
-from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
-from matplotlib.backends.backend_qtagg import NavigationToolbar2QT as NavigationToolbar
+from PyQt5.QtWidgets import QWidget, QVBoxLayout
+from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
+from matplotlib.backends.backend_qt5agg import NavigationToolbar2QT as NavigationToolbar
 from matplotlib.figure import Figure
 import numpy as np
 
 class ChartWidget(QWidget):
     """
-    A reusable widget for displaying Matplotlib charts in a PySide6 application.
+    A reusable widget for displaying Matplotlib charts in a PyQt5 application.
     """
     def __init__(self, parent=None):
         super().__init__(parent)

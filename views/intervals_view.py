@@ -1,8 +1,8 @@
-from PySide6.QtWidgets import (
+from PyQt5.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, 
-    QDoubleSpinBox, QPushButton, QGroupBox, QFormLayout, QMessageBox
+    QDoubleSpinBox, QPushButton, QGroupBox, QFormLayout, QMessageBox, QSplitter
 )
-from PySide6.QtCore import Qt
+from PyQt5.QtCore import Qt
 from models.intervals import ConfidenceIntervals
 from formatters.latex import LaTeXFormatter
 from .widgets.formula_widget import FormulaWidget
@@ -10,17 +10,23 @@ from .widgets.formula_widget import FormulaWidget
 class IntervalsView(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.main_layout = QHBoxLayout(self)
+        self.main_layout = QVBoxLayout(self)
         self.setup_ui()
 
     def setup_ui(self):
+        # Use QSplitter for resizable panels
+        self.splitter = QSplitter(Qt.Horizontal)
+        self.main_layout.addWidget(self.splitter)
+        
         # Left Side: Controls
-        self.controls_panel = QVBoxLayout()
-        self.main_layout.addLayout(self.controls_panel, 1)
+        self.controls_widget = QWidget()
+        self.controls_panel = QVBoxLayout(self.controls_widget)
+        self.splitter.addWidget(self.controls_widget)
         
         # Right Side: Results & Info
-        self.display_panel = QVBoxLayout()
-        self.main_layout.addLayout(self.display_panel, 2)
+        self.display_widget = QWidget()
+        self.display_panel = QVBoxLayout(self.display_widget)
+        self.splitter.addWidget(self.display_widget)
         
         self.setup_controls()
         self.setup_display()
